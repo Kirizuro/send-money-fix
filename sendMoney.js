@@ -45,7 +45,8 @@ function asyncHandler(handler) {
     try {
       await handler(req, res, next);
     } catch (err) {
-      next(err);
+      // Express treats next(undefined) as "no error" and would run the next handler.
+      next(err || new Error("Route handler failed without an error"));
     }
   };
 }
