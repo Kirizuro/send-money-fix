@@ -1,0 +1,21 @@
+# fix-send-money — Fix the send money screen · Tasks
+
+> The SCHEDULE. /sdd-implement executes these from top to bottom and ticks them as it goes.
+> Commands come from plan.md § Commands. The tests for AC1–AC3 already exist in `check/`.
+
+- [x] **T1** — confirm the red baseline: `sh check/check.sh`, then one-off commands A and B from
+  plan.md § Test plan · done when: the check reports `0/3` and both commands print `fail`
+- [ ] **T2** — make the `payments/added` case of `paymentsReducer` immutable in `sendMoney.js`
+  (R1, R2, R3) · done when: `node check/check.js 1` prints `pass`
+- [ ] **T3** — make `totalBalance` in `sendMoney.js` wait for every balance and throw on partial or
+  total failure (R4, R5, R6, R7, R11) · done when: `node check/check.js 2` and commands A and B
+  print `pass`
+- [ ] **T4** — make `asyncHandler` in `sendMoney.js` await the handler (R8, R9, R10) · done when:
+  `node check/check.js 3` prints `pass`
+- [ ] **T5** — run the full local gate · done when: it exits 0 and the demo shows
+  `Mia, Ana, Omar` on the screen, `$200.00` and the 500 answer
+
+## Deviations
+
+| Task | What changed | Why |
+| --- | --- | --- |
