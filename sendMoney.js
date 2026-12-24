@@ -40,9 +40,9 @@ async function totalBalance(accountIds, fetchBalance) {
 // 3. Wraps an async Express route handler, so any error in it reaches the error-handling middleware (next(err)),
 // which answers 500 "Something went wrong". Used as: app.post("/transfers", asyncHandler(async (req, res) => ...))
 function asyncHandler(handler) {
-  return (req, res, next) => {
+  return async (req, res, next) => {
     try {
-      handler(req, res, next);
+      await handler(req, res, next);
     } catch (err) {
       next(err);
     }

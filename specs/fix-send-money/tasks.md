@@ -10,7 +10,7 @@
 - [x] **T3** — make `totalBalance` in `sendMoney.js` wait for every balance and throw on partial or
   total failure (R4, R5, R6, R7, R11) · done when: `node check/check.js 2` and commands A and B
   print `pass`
-- [ ] **T4** — make `asyncHandler` in `sendMoney.js` await the handler (R8, R9, R10) · done when:
+- [x] **T4** — make `asyncHandler` in `sendMoney.js` await the handler (R8, R9, R10) · done when:
   `node check/check.js 3` prints `pass`
 - [ ] **T5** — run the full local gate · done when: it exits 0 and the demo shows
   `Mia, Ana, Omar` on the screen, `$200.00` and the 500 answer
