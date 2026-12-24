@@ -7,7 +7,7 @@
   plan.md § Test plan · done when: the check reports `0/3` and both commands print `fail`
 - [x] **T2** — make the `payments/added` case of `paymentsReducer` immutable in `sendMoney.js`
   (R1, R2, R3) · done when: `node check/check.js 1` prints `pass`
-- [ ] **T3** — make `totalBalance` in `sendMoney.js` wait for every balance and throw on partial or
+- [x] **T3** — make `totalBalance` in `sendMoney.js` wait for every balance and throw on partial or
   total failure (R4, R5, R6, R7, R11) · done when: `node check/check.js 2` and commands A and B
   print `pass`
 - [ ] **T4** — make `asyncHandler` in `sendMoney.js` await the handler (R8, R9, R10) · done when:
