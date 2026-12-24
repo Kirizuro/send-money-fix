@@ -9,11 +9,12 @@ Three independent edits in `sendMoney.js`, with no new files or dependencies.
 - **`paymentsReducer`**: the `payments/added` case returns a new state with a new `items` array,
   new payment first. *Rejected:* copying the array and then calling `unshift` (same result, more
   steps); Immer (a dependency).
-- **`totalBalance`**: start every fetch at once and wait with `Promise.allSettled`, then sum the
+- **`totalBalance`**: copy `accountIds`, start every fetch at once and wait with `Promise.allSettled`, then sum the
   fulfilled values or throw. *Rejected:* `Promise.all` (loses the balances that loaded, breaks
   R6); a sequential `for…of` with `await` (correct, but one slow request after another).
 - **`asyncHandler`**: the wrapper becomes async and awaits `handler` inside the existing
-  `try/catch`, so one path covers sync throws and rejections. *Rejected:*
+  `try/catch`, so one path covers sync throws and rejections. A falsy failure is replaced by a new `Error`,
+  because Express reads `next(undefined)` as "no error". *Rejected:*
   `Promise.resolve(handler(…)).catch(next)` alone (misses sync throws, breaks R9).
 
 ## 2. Commands

@@ -2,7 +2,7 @@
 id: fix-send-money
 title: Fix the send money screen
 source: "README.md (technical test brief)"
-status: implementing # draft | clarified | planned | implementing | verified | done
+status: verified # draft | clarified | planned | implementing | verified | done
 updated: 2026-12-24
 ---
 
@@ -84,17 +84,17 @@ doesn't say what the total does when an account fails to load; C1–C3 settle th
 
 ## 5. Acceptance Criteria
 
-- [ ] **AC1** (R1, R2, R3) The provided check passes case 1, and the demo shows
+- [x] **AC1** (R1, R2, R3) The provided check passes case 1, and the demo shows
   `Mia, Ana, Omar` both in the store and on the screen.
-- [ ] **AC2** (R4, R5, R11) The provided check passes case 2, and the demo shows `$200.00`.
-- [ ] **AC3** (R8, R9, R10) The provided check passes case 3, and the demo prints
+- [x] **AC2** (R4, R5, R11) The provided check passes case 2, and the demo shows `$200.00`.
+- [x] **AC3** (R8, R9, R10) The provided check passes case 3, and the demo prints
   `500 {"error":"Something went wrong"}` with no unhandled rejection.
-- [ ] **AC4** (R6) With balances of 12000 and 8000 loading and a third account failing, a one-off
+- [x] **AC4** (R6) With balances of 12000 and 8000 loading and a third account failing, a one-off
   command shows an error with an "incomplete" message, a partial sum of 20000 and only the third
   account's id.
-- [ ] **AC5** (R7) With every account failing, a one-off command shows an error with an
+- [x] **AC5** (R7) With every account failing, a one-off command shows an error with an
   "unavailable" message, all the account ids and no amount.
-- [ ] **AC6** (R11) The provided check reports `Fixes working: 3/3`, and the check and demo
+- [x] **AC6** (R11) The provided check reports `Fixes working: 3/3`, and the check and demo
   folders have no changes in git.
 
 ## 6. Out of scope
@@ -107,6 +107,29 @@ doesn't say what the total does when an account fails to load; C1–C3 settle th
 
 ## 7. Evidence
 
-> Filled by /sdd-verify. Per AC: the command run, relevant output, verifier verdict
-> (confirmed/refuted), date. ACs that cannot be proven locally are marked
-> `⏸ deferred — <blocker>` and never ticked.
+Verified on 2026-12-24 with Node v22.20.0, after two review cycles. Commands A–D are in plan.md
+§ Test plan.
+
+| AC | Command | Relevant output | Spec reviewer |
+| --- | --- | --- | --- |
+| AC1 | `sh check/check.sh`, `sh run.sh` | `pass  1.`; store and screen both `Mia, Ana, Omar` | confirmed |
+| AC2 | `sh check/check.sh`, `sh run.sh` | `pass  2.`; `total shown: $200.00` | confirmed |
+| AC3 | `sh check/check.sh`, `sh run.sh` | `pass  3.`; `answer: 500 {"error":"Something went wrong"}`, no unhandled rejection | confirmed |
+| AC4 | One-off command A | `pass`; "incomplete" message, `partialTotal` 20000, failed id `c` | confirmed |
+| AC5 | One-off command B | `pass`; "unavailable" message, failed ids `a,b`, no amount | confirmed |
+| AC6 | Full local gate | `Fixes working: 3/3`; no diff in the check and demo folders | confirmed |
+
+- **Spec:** cycle 1 found that changing the account list while balances load gave a wrong result;
+  fixed in T6 (command C). The narrow cases below remain.
+- **Security:** cycle 1 found that a handler failing with no error value let the request continue;
+  fixed in T7 (command D). Cycle 2 had no findings.
+- **Standards:** no violations. Optional smells, left for the user to decide: two similar `throw`
+  blocks, an unexplained `async` wrapper around `fetchBalance`, one trailing comment.
+
+**Known differences from the literal wording of R8 and R9 (awaiting the user's decision)**
+
+- A handler that calls `next(err)` itself and then also throws reports twice.
+- A handler that throws the exact string `"route"` or `"router"` skips the error middleware, because
+  Express reads those as control signals.
+- A handler that fails with a falsy value reaches the middleware as a new `Error`, not "that same
+  error" (T7, deliberate).
