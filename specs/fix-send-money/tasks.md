@@ -12,7 +12,7 @@
   print `pass`
 - [x] **T4** — make `asyncHandler` in `sendMoney.js` await the handler (R8, R9, R10) · done when:
   `node check/check.js 3` prints `pass`
-- [ ] **T5** — run the full local gate · done when: it exits 0 and the demo shows
+- [x] **T5** — run the full local gate · done when: it exits 0 and the demo shows
   `Mia, Ana, Omar` on the screen, `$200.00` and the 500 answer
 
 ## Deviations
