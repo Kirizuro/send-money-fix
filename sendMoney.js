@@ -11,8 +11,7 @@ function paymentsReducer(state = initialState, action) {
     case "payments/loaded":
       return { ...state, items: action.payments, status: "ready" };
     case "payments/added":
-      state.items.unshift(action.payment);
-      return state;
+      return { ...state, items: [action.payment, ...state.items] };
     default:
       return state;
   }
@@ -20,22 +19,34 @@ function paymentsReducer(state = initialState, action) {
 
 // 2. Total balance of all the user's accounts, in cents.
 // fetchBalance(accountId) asks the accounts service and returns a Promise with that account's balance in cents.
+// If any balance fails to load, it throws an error whose message can be shown to the user, with failedAccountIds and,
+// when at least one balance did load, partialTotal (in cents).
 async function totalBalance(accountIds, fetchBalance) {
-  let total = 0;
-  accountIds.forEach(async (id) => {
-    total += await fetchBalance(id);
+  const ids = [...accountIds]; // a copy, in case the caller changes the list while the balances load
+  const results = await Promise.allSettled(ids.map(async (id) => fetchBalance(id)));
+  const loaded = results.filter((result) => result.status === "fulfilled");
+  const total = loaded.reduce((sum, result) => sum + result.value, 0);
+  if (loaded.length === ids.length) return total;
+
+  const failedAccountIds = ids.filter((id, i) => results[i].status === "rejected");
+  if (loaded.length === 0) {
+    throw Object.assign(new Error("Your balance is unavailable right now."), { failedAccountIds });
+  }
+  throw Object.assign(new Error("Some accounts could not be loaded, so this total is incomplete."), {
+    partialTotal: total,
+    failedAccountIds,
   });
-  return total;
 }
 
 // 3. Wraps an async Express route handler, so any error in it reaches the error-handling middleware (next(err)),
 // which answers 500 "Something went wrong". Used as: app.post("/transfers", asyncHandler(async (req, res) => ...))
 function asyncHandler(handler) {
-  return (req, res, next) => {
+  return async (req, res, next) => {
     try {
-      handler(req, res, next);
+      await handler(req, res, next);
     } catch (err) {
-      next(err);
+      // Express treats next(undefined) as "no error" and would run the next handler.
+      next(err || new Error("Route handler failed without an error"));
     }
   };
 }
