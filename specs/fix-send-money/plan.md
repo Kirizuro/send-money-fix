@@ -81,6 +81,8 @@ check and demo plus one-off commands as proof (spec C4).
 | AC3 | `node check/check.js 3`; section 3 of `sh run.sh` | `check/`, `demo/` |
 | AC4 | One-off command A prints `pass` | below |
 | AC5 | One-off command B prints `pass` | below |
+| R4, R6 (regression) | One-off command C prints `pass` | below |
+| R8, R9 (regression) | One-off command D prints `pass` | below |
 | AC6 | Full local gate | § Commands |
 
 **One-off command A (AC4, some accounts fail)**
@@ -105,6 +107,48 @@ const get = async () => { throw new Error("down"); };
 totalBalance(["a", "b"], get).then((v) => console.log("fail: resolved", v), (e) =>
   console.log(/unavailable/.test(e.message) && !("partialTotal" in e) &&
     String(e.failedAccountIds) === "a,b" ? "pass" : "fail", e));
+'
+```
+
+**One-off command C (R4, R6: the caller changes `accountIds` while balances load)**
+
+```sh
+node -e '
+const { totalBalance } = require("./sendMoney.js");
+const b = { a: 12000, b: 8000 };
+const get = async (id) => { if (!(id in b)) throw new Error("down"); return b[id]; };
+const run = (ids, change) => {
+  const p = totalBalance(ids, get).catch((e) => e);
+  change(ids);
+  return p;
+};
+(async () => {
+  const failed = await run(["a", "x"], (ids) => ids.pop());
+  const popped = await run(["a", "b"], (ids) => ids.pop());
+  const pushed = await run(["a", "b"], (ids) => ids.push("z"));
+  const ok = failed.partialTotal === 12000 && String(failed.failedAccountIds) === "x" &&
+    popped === 20000 && pushed === 20000;
+  console.log(ok ? "pass" : "fail", failed, popped, pushed);
+})();
+'
+```
+
+**One-off command D (R8, R9: a handler fails without an error value)**
+
+```sh
+node -e '
+const { asyncHandler } = require("./sendMoney.js");
+const run = async (handler) => {
+  const calls = [];
+  await asyncHandler(handler)({}, {}, (err) => calls.push(err));
+  return calls;
+};
+(async () => {
+  const later = await run(() => Promise.reject());
+  const sync = await run(() => { throw undefined; });
+  const ok = [later, sync].every((c) => c.length === 1 && c[0] instanceof Error);
+  console.log(ok ? "pass" : "fail", later, sync);
+})();
 '
 ```
 

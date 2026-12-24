@@ -14,8 +14,13 @@
   `node check/check.js 3` prints `pass`
 - [x] **T5** — run the full local gate · done when: it exits 0 and the demo shows
   `Mia, Ana, Omar` on the screen, `$200.00` and the 500 answer
+- [x] **T6** — (from /sdd-verify) make `totalBalance` work on a copy of `accountIds` (R4, R6) · done
+  when: one-off command C prints `pass`
+- [ ] **T7** — (from /sdd-verify) make `asyncHandler` pass a real error when a handler fails without
+  one (R8, R9) · done when: one-off command D prints `pass`
 
 ## Deviations
 
 | Task | What changed | Why |
 | --- | --- | --- |
+| T3 → T6 | `totalBalance` copies `accountIds` before loading; one-off command C added | The Spec reviewer showed that changing the list while balances load could return a partial sum as if it were complete |

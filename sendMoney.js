@@ -22,12 +22,13 @@ function paymentsReducer(state = initialState, action) {
 // If any balance fails to load, it throws an error whose message can be shown to the user, with failedAccountIds and,
 // when at least one balance did load, partialTotal (in cents).
 async function totalBalance(accountIds, fetchBalance) {
-  const results = await Promise.allSettled(accountIds.map(async (id) => fetchBalance(id)));
+  const ids = [...accountIds]; // a copy, in case the caller changes the list while the balances load
+  const results = await Promise.allSettled(ids.map(async (id) => fetchBalance(id)));
   const loaded = results.filter((result) => result.status === "fulfilled");
   const total = loaded.reduce((sum, result) => sum + result.value, 0);
-  if (loaded.length === accountIds.length) return total;
+  if (loaded.length === ids.length) return total;
 
-  const failedAccountIds = accountIds.filter((id, i) => results[i].status === "rejected");
+  const failedAccountIds = ids.filter((id, i) => results[i].status === "rejected");
   if (loaded.length === 0) {
     throw Object.assign(new Error("Your balance is unavailable right now."), { failedAccountIds });
   }
