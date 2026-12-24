@@ -5,7 +5,7 @@
 
 - [x] **T1** — confirm the red baseline: `sh check/check.sh`, then one-off commands A and B from
   plan.md § Test plan · done when: the check reports `0/3` and both commands print `fail`
-- [ ] **T2** — make the `payments/added` case of `paymentsReducer` immutable in `sendMoney.js`
+- [x] **T2** — make the `payments/added` case of `paymentsReducer` immutable in `sendMoney.js`
   (R1, R2, R3) · done when: `node check/check.js 1` prints `pass`
 - [ ] **T3** — make `totalBalance` in `sendMoney.js` wait for every balance and throw on partial or
   total failure (R4, R5, R6, R7, R11) · done when: `node check/check.js 2` and commands A and B

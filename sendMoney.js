@@ -11,8 +11,7 @@ function paymentsReducer(state = initialState, action) {
     case "payments/loaded":
       return { ...state, items: action.payments, status: "ready" };
     case "payments/added":
-      state.items.unshift(action.payment);
-      return state;
+      return { ...state, items: [action.payment, ...state.items] };
     default:
       return state;
   }
